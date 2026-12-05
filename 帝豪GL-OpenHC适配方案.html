@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>帝豪GL 2019 · OpenHC 适配执行单</title>
+<style>
+  :root {
+    --bg:#f5f6f8; --card:#ffffff; --ink:#1c2230; --sub:#667085; --line:#e4e7ec;
+    --accent:#1d4ed8; --accent-soft:#eff4ff; --warn:#b54708; --warn-soft:#fffaeb;
+    --ok:#067647; --ok-soft:#ecfdf3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.65;padding:32px 20px}
+  .wrap{max-width:920px;margin:0 auto}
+  header{margin-bottom:24px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:.5px}
+  .sub{color:var(--sub);font-size:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:16px}
+  .card h2{font-size:17px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+  .num{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--accent-soft);color:var(--accent);align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+  .conclusion{border-left:4px solid var(--accent)}
+  .big{font-size:18px;font-weight:700;margin-bottom:6px}
+  p{margin:6px 0}
+  ul,ol{margin:8px 0 8px 20px;padding:0}
+  li{margin:4px 0}
+  code{background:#f2f4f7;padding:2px 6px;border-radius:5px;font-family:Consolas,monospace;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#fafbfc;font-weight:600;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  .tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600}
+  .tag-ok{background:var(--ok-soft);color:var(--ok)}
+  .tag-warn{background:var(--warn-soft);color:var(--warn)}
+  .note{background:var(--warn-soft);border:1px solid #fedf89;border-radius:10px;padding:12px 14px;font-size:13px;color:#7a4b06;margin-top:12px}
+  .ask{background:var(--accent-soft);border:1px solid #c7d7fe;border-radius:10px;padding:12px 14px;font-size:14px}
+  label{display:flex;gap:10px;align-items:flex-start;margin:7px 0;cursor:pointer}
+  input[type=checkbox]{margin-top:5px;accent-color:var(--accent);width:15px;height:15px;flex:none}
+  footer{text-align:center;color:var(--sub);font-size:12px;margin-top:24px}
+  @media print{body{background:#fff;padding:0}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>帝豪GL 2019 · OpenHC 适配执行单</h1>
+  <div class="sub">吉利帝豪GL 1.4T CVT 精英智享型　/　LinkeZhang/OpenHC 0.3.6-android6（版本码 415）</div>
+</header>
+
+<div class="card conclusion">
+  <h2><span class="num">1</span>结论与依据</h2>
+  <div class="big">装 LinkeZhang 主线版，先走有线，无线作为备选</div>
+  <p>你这台车是 8 英寸屏、MTK 平台的 G-Netlink 3.2A / GKUI 19 定制系统（不同生产批次不同），安卓版本大概率在 6.0～7.1。上游 OpenHC 主线无线要求安卓 8.0 起，而这个分支专门补了安卓 6.0 / 7.x 的旧接口开热点与蓝牙地址多路读取，因此它是当前唯一合适的选择。</p>
+  <table>
+    <tr><th>项目</th><th>选择</th><th>理由</th></tr>
+    <tr><td>安装包</td><td>OpenHC-0.3.6-android6-415.apk</td><td>最新版，修复快速回连扫不到正确 RFCOMM 通道的问题</td></tr>
+    <tr><td>首次连接方式</td><td>有线 USB</td><td>吉利车机蓝牙栈定制较多，无线要先验证 RFCOMM</td></tr>
+    <tr><td>手机</td><td>华为 / 荣耀，带 HiCar</td><td>有线连接时手机须关闭「USB 调试」</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2><span class="num">2</span>安装到车机</h2>
+  <ul>
+    <li>准备 2～16 GB 的 U 盘，格式化为 <code>FAT32</code>。</li>
+    <li>在 U 盘根目录建文件夹 <code>appsinstall</code>，把 APK 放进去，检查后缀确实是 <code>.apk</code>。</li>
+    <li>插车机 USB 口，进主界面的「拨号」图标，输入 <code>#*95279527#</code> 进入工程模式，选「U盘安装apk」安装。</li>
+    <li>如果之前装过上游 OpenHC 或自己编译的包，先卸载——签名不同不能覆盖安装。</li>
+  </ul>
+  <div class="note">如果工程模式里没有「U盘安装apk」入口，另一个办法是输入 <code>#*32279#</code>，密码为 <code>95272046</code> + 车机当前显示时间的最后两位，切换系统后再装。这会清空已装软件和账号，属于最后手段。</div>
+</div>
+
+<div class="card">
+  <h2><span class="num">3</span>推荐设置（装好后逐项确认）</h2>
+  <table>
+    <tr><th>设置项</th><th>建议值</th><th>说明</th></tr>
+    <tr><td>位置 / 附近设备 / 蓝牙 / WiFi 状态权限</td><td><span class="tag tag-ok">全部允许</span></td><td>若车机自带权限管家，还要在里面单独放行，否则会被静默拦截</td></tr>
+    <tr><td>有线连接方式</td><td>自动；失败改「总是用户态协议栈」</td><td>避免车机代理或 VPN 授权问题抢通道</td></tr>
+    <tr><td>插线时不再弹窗</td><td>开</td><td>减少每次插线的授权点击</td></tr>
+    <tr><td>自动连接手机</td><td>车机客户端模式</td><td>回连时由车机主动拨上次成功的手机；这是这版重点修的路径</td></tr>
+    <tr><td>本机蓝牙地址</td><td>自动读取；读不到就手填</td><td>手填必须与车机真实蓝牙地址完全一致</td></tr>
+    <tr><td>无线方式（备选）</td><td>5 GHz 直连 → 车机自带热点 → 车机开热点</td><td>吉利车机开热点时会断掉原 WiFi；5 GHz 直连最不容易卡</td></tr>
+    <tr><td>导航 / 音乐声道</td><td>用设置里的试听逐个确认</td><td>不同车机声道编号不同，盲选容易没声音</td></tr>
+    <tr><td>开机自动打开</td><td>安卓 10 以下可开；10 以上需先给悬浮窗权限</td><td>自己手动打开 App 再连则不需要</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2><span class="num">4</span>首次连接步骤</h2>
+  <ol>
+    <li>手机关闭「USB 调试」，打开 OpenHC 并允许全部权限。</li>
+    <li>用<b>支持数据传输</b>的 USB 线连接手机与车机 USB 口（中央扶手那个口通常可用）。</li>
+    <li>车机首页点「开始有线连接」，手机上点「连接」，第一次输入车机屏幕上显示的 6 位连接码。</li>
+    <li>出现投屏画面后，进设置把导航声道、音乐声道试听一遍并固定下来。</li>
+    <li>成功后下次插线免码；无线回连走「车机客户端模式」。</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2><span class="num">5</span>故障分流</h2>
+  <table>
+    <tr><th>现象</th><th>判断 / 处理</th></tr>
+    <tr><td>解析包错误或装不上</td><td>安卓低于 6.0，改用 <code>android4-support</code> 分支；否则先卸载旧签名包</td></tr>
+    <tr><td>蓝牙「开监听失败」Error -1 / -7</td><td>车机蓝牙栈拒绝普通应用开服务，无线这条路走不通，只用有线</td></tr>
+    <tr><td>连上但没画面</td><td>换清晰度档位；检查是否给了悬浮窗与显示覆盖权限</td></tr>
+    <tr><td>有画面没声音</td><td>用声道试听功能逐个试；微信语音偏小属正常，把车机通话音量单独调大</td></tr>
+    <tr><td>无线卡顿、声音断续</td><td>关掉车机「地理位置服务」避免扫 WiFi；改用 5 GHz 直连或车机自带热点</td></tr>
+    <tr><td>回连失败</td><td>确认自动连接是「车机客户端模式」；必要时重新扫码配对一次</td></tr>
+    <tr><td>方向盘切歌没反应</td><td>目前只适配比亚迪，吉利车机按键映射需要单独做，属预期内</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2><span class="num">6</span>需要你回传的信息</h2>
+  <p>要让适配真正落到你这台车上，下面三项数据必须来自实机。拿到后我直接改源码配置并给你可安装的定制包。</p>
+  <div class="ask">
+    <label><input type="checkbox"> 车机「设置 → 关于车机 / 系统信息」里的 Android 版本与型号，拍张照</label>
+    <label><input type="checkbox"> 蓝牙自检结果（OpenHC 设置里有入口），截图或复制文本</label>
+    <label><input type="checkbox"> 尝试连接后的诊断日志：设置 → 诊断 → 导出诊断日志（安卓 10 以上在「下载/OpenHC」，更早系统在 <code>Android/data/io.github.gcbond.openhc/files/OpenHC</code>）</label>
+    <label><input type="checkbox"> 失败时的具体现象与操作步骤，例如「插线后手机点了连接，车机一直显示正在连接」</label>
+  </div>
+  <div class="note">诊断日志里可能含设备地址等真实信息，只在本地发给我用于分析，不要原样贴到公开 issue。</div>
+</div>
+
+<footer>基于 LinkeZhang/OpenHC v0.3.6-android6（GPL-3.0）整理　·　2026-12-05</footer>
+</div>
+</body>
+</html>
