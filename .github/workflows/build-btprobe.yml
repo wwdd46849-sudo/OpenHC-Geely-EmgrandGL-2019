@@ -1,0 +1,35 @@
+name: Build Bluetooth probe APKs
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 36
+        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Build btprobe
+        working-directory: source
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :tools:btprobe:assembleDebug
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: btprobe-apks
+          path: |
+            source/tools/btprobe/build/outputs/apk/t36/debug/*.apk
+            source/tools/btprobe/build/outputs/apk/t26/debug/*.apk
+          if-no-files-found: error
